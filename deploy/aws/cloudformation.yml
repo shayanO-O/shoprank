@@ -107,10 +107,16 @@ Resources:
           FromPort: 8000
           ToPort: 8002
           SourceSecurityGroupId: !Ref ALBSecurityGroup
-        - IpProtocol: tcp
-          FromPort: 6379
-          ToPort: 6379
-          SourceSecurityGroupId: !Ref ECSSecurityGroup
+
+  # Separate resource to avoid circular self-reference in ECSSecurityGroup
+  ECSInternalRedisIngress:
+    Type: AWS::EC2::SecurityGroupIngress
+    Properties:
+      GroupId: !Ref ECSSecurityGroup
+      IpProtocol: tcp
+      FromPort: 6379
+      ToPort: 6379
+      SourceSecurityGroupId: !Ref ECSSecurityGroup
 
   # ── ECS Cluster ───────────────────────────────────────────────────────────
   ECSCluster:
