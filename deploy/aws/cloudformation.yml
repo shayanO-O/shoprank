@@ -1,15 +1,12 @@
 AWSTemplateFormatVersion: "2010-09-09"
 Description: ShopRank MLOps stack on ECS Fargate (Free-Tier friendly)
 
-# ---------------------------------------------------------------------------
-# Parameters – all have defaults so the stack can be deployed with one command
-# ---------------------------------------------------------------------------
 Parameters:
   ImageUri:
     Type: String
     Description: >
       Full ECR image URI, e.g.
-      123456789.dkr.ecr.us-east-1.amazonaws.com/shoprank:latest
+      525954221701.dkr.ecr.ap-southeast-2.amazonaws.com/shoprank:latest
   Region:
     Type: String
     Default: ap-southeast-2
@@ -19,9 +16,6 @@ Parameters:
     MinValue: 0
     MaxValue: 100
 
-# ---------------------------------------------------------------------------
-# Resources
-# ---------------------------------------------------------------------------
 Resources:
 
   # ── VPC & Networking ──────────────────────────────────────────────────────
@@ -104,8 +98,8 @@ Resources:
       VpcId: !Ref VPC
       SecurityGroupIngress:
         - IpProtocol: tcp
-          FromPort: 8000
-          ToPort: 8002
+          FromPort: 8080
+          ToPort: 8080
           SourceSecurityGroupId: !Ref ALBSecurityGroup
 
   # Separate resource to avoid circular self-reference in ECSSecurityGroup
@@ -123,10 +117,6 @@ Resources:
     Type: AWS::ECS::Cluster
     Properties:
       ClusterName: shoprank-cluster
-      CapacityProviders: [FARGATE_SPOT]
-      DefaultCapacityProviderStrategy:
-        - CapacityProvider: FARGATE_SPOT
-          Weight: 1
 
   # ── IAM Roles ─────────────────────────────────────────────────────────────
   ECSTaskExecutionRole:
@@ -191,7 +181,7 @@ Resources:
     Properties:
       Name: shoprank-router-tg
       Protocol: HTTP
-      Port: 8000
+      Port: 8080
       VpcId: !Ref VPC
       TargetType: ip
       HealthCheckPath: /healthz
@@ -210,7 +200,7 @@ Resources:
         - Type: forward
           TargetGroupArn: !Ref RouterTargetGroup
 
-  # ── Redis (ElastiCache Serverless – Free Tier eligible) ───────────────────
+  # ── Redis (ElastiCache) ───────────────────────────────────────────────────
   RedisSubnetGroup:
     Type: AWS::ElastiCache::SubnetGroup
     Properties:
@@ -229,13 +219,14 @@ Resources:
       VpcSecurityGroupIds:
         - !Ref ECSSecurityGroup
 
-  # ── Champion Task Definition ──────────────────────────────────────────────
-  ChampionTaskDef:
+  # ── Multi-Container ECS Task Definition (Champion + Challenger + Router) ──
+  # Running all three containers in one task lets them talk over 127.0.0.1
+  ShopRankTaskDef:
     Type: AWS::ECS::TaskDefinition
     Properties:
-      Family: shoprank-champion
-      Cpu: "256"
-      Memory: "512"
+      Family: shoprank-stack
+      Cpu: "1024"
+      Memory: "2048"
       NetworkMode: awsvpc
       RequiresCompatibilities: [FARGATE]
       ExecutionRoleArn: !GetAtt ECSTaskExecutionRole.Arn
@@ -243,15 +234,20 @@ Resources:
       ContainerDefinitions:
         - Name: champion
           Image: !Ref ImageUri
-          Command: ["uvicorn", "src.inference.champion:app", "--host", "0.0.0.0", "--port", "8001"]
+          Essential: true
+          Command: ["uvicorn", "src.serving.app:app", "--host", "0.0.0.0", "--port", "8001"]
           PortMappings:
             - ContainerPort: 8001
               Protocol: tcp
           Environment:
-            - Name: REDIS_HOST
-              Value: !GetAtt RedisCluster.RedisEndpoint.Address
-            - Name: SERVICE_NAME
+            - Name: MODEL_VERSION
               Value: champion
+            - Name: PORT
+              Value: "8001"
+            - Name: MODEL_DIR
+              Value: /app/models
+            - Name: REDIS_URL
+              Value: !Sub "redis://${RedisCluster.RedisEndpoint.Address}:6379/0"
           LogConfiguration:
             LogDriver: awslogs
             Options:
@@ -259,31 +255,22 @@ Resources:
               awslogs-region: !Ref AWS::Region
               awslogs-stream-prefix: champion
 
-  # ── Challenger Task Definition ────────────────────────────────────────────
-  ChallengerTaskDef:
-    Type: AWS::ECS::TaskDefinition
-    Properties:
-      Family: shoprank-challenger
-      Cpu: "256"
-      Memory: "512"
-      NetworkMode: awsvpc
-      RequiresCompatibilities: [FARGATE]
-      ExecutionRoleArn: !GetAtt ECSTaskExecutionRole.Arn
-      TaskRoleArn: !GetAtt ECSTaskRole.Arn
-      ContainerDefinitions:
         - Name: challenger
           Image: !Ref ImageUri
-          Command: ["uvicorn", "src.inference.challenger:app", "--host", "0.0.0.0", "--port", "8002"]
+          Essential: true
+          Command: ["uvicorn", "src.serving.app:app", "--host", "0.0.0.0", "--port", "8002"]
           PortMappings:
             - ContainerPort: 8002
               Protocol: tcp
           Environment:
-            - Name: REDIS_HOST
-              Value: !GetAtt RedisCluster.RedisEndpoint.Address
-            - Name: SERVICE_NAME
+            - Name: MODEL_VERSION
               Value: challenger
-            - Name: CANARY_WEIGHT
-              Value: !Sub "${CanaryWeight}"
+            - Name: PORT
+              Value: "8002"
+            - Name: MODEL_DIR
+              Value: /app/models
+            - Name: REDIS_URL
+              Value: !Sub "redis://${RedisCluster.RedisEndpoint.Address}:6379/0"
           LogConfiguration:
             LogDriver: awslogs
             Options:
@@ -291,33 +278,28 @@ Resources:
               awslogs-region: !Ref AWS::Region
               awslogs-stream-prefix: challenger
 
-  # ── Router Task Definition ────────────────────────────────────────────────
-  RouterTaskDef:
-    Type: AWS::ECS::TaskDefinition
-    Properties:
-      Family: shoprank-router
-      Cpu: "256"
-      Memory: "512"
-      NetworkMode: awsvpc
-      RequiresCompatibilities: [FARGATE]
-      ExecutionRoleArn: !GetAtt ECSTaskExecutionRole.Arn
-      TaskRoleArn: !GetAtt ECSTaskRole.Arn
-      ContainerDefinitions:
         - Name: router
           Image: !Ref ImageUri
-          Command: ["uvicorn", "src.router.main:app", "--host", "0.0.0.0", "--port", "8000"]
+          Essential: true
+          Command: ["uvicorn", "src.serving.router:router_app", "--host", "0.0.0.0", "--port", "8080"]
           PortMappings:
-            - ContainerPort: 8000
+            - ContainerPort: 8080
               Protocol: tcp
           Environment:
-            - Name: REDIS_HOST
-              Value: !GetAtt RedisCluster.RedisEndpoint.Address
             - Name: CHAMPION_URL
               Value: http://127.0.0.1:8001
             - Name: CHALLENGER_URL
               Value: http://127.0.0.1:8002
             - Name: CANARY_WEIGHT
               Value: !Sub "${CanaryWeight}"
+            - Name: SHADOW_ENABLED
+              Value: "true"
+            - Name: CANARY_SALT
+              Value: shoprank-canary-2026
+            - Name: MAX_ERROR_RATE
+              Value: "0.01"
+            - Name: MAX_P95_LATENCY_MS
+              Value: "30.0"
           LogConfiguration:
             LogDriver: awslogs
             Options:
@@ -325,50 +307,17 @@ Resources:
               awslogs-region: !Ref AWS::Region
               awslogs-stream-prefix: router
 
-  # ── ECS Services ──────────────────────────────────────────────────────────
-  ChampionService:
-    Type: AWS::ECS::Service
-    Properties:
-      ServiceName: shoprank-champion
-      Cluster: !Ref ECSCluster
-      TaskDefinition: !Ref ChampionTaskDef
-      DesiredCount: 1
-      LaunchType: FARGATE
-      NetworkConfiguration:
-        AwsvpcConfiguration:
-          Subnets:
-            - !Ref PublicSubnetA
-            - !Ref PublicSubnetB
-          SecurityGroups:
-            - !Ref ECSSecurityGroup
-          AssignPublicIp: ENABLED
-
-  ChallengerService:
-    Type: AWS::ECS::Service
-    Properties:
-      ServiceName: shoprank-challenger
-      Cluster: !Ref ECSCluster
-      TaskDefinition: !Ref ChallengerTaskDef
-      DesiredCount: 1
-      LaunchType: FARGATE
-      NetworkConfiguration:
-        AwsvpcConfiguration:
-          Subnets:
-            - !Ref PublicSubnetA
-            - !Ref PublicSubnetB
-          SecurityGroups:
-            - !Ref ECSSecurityGroup
-          AssignPublicIp: ENABLED
-
-  RouterService:
+  # ── ECS Service ───────────────────────────────────────────────────────────
+  ShopRankService:
     Type: AWS::ECS::Service
     DependsOn: ALBListener
     Properties:
-      ServiceName: shoprank-router
+      ServiceName: shoprank-service
       Cluster: !Ref ECSCluster
-      TaskDefinition: !Ref RouterTaskDef
+      TaskDefinition: !Ref ShopRankTaskDef
       DesiredCount: 1
       LaunchType: FARGATE
+      HealthCheckGracePeriodSeconds: 120
       NetworkConfiguration:
         AwsvpcConfiguration:
           Subnets:
@@ -379,12 +328,9 @@ Resources:
           AssignPublicIp: ENABLED
       LoadBalancers:
         - ContainerName: router
-          ContainerPort: 8000
+          ContainerPort: 8080
           TargetGroupArn: !Ref RouterTargetGroup
 
-# ---------------------------------------------------------------------------
-# Outputs
-# ---------------------------------------------------------------------------
 Outputs:
   RouterURL:
     Description: Public endpoint for ShopRank Traffic Router
