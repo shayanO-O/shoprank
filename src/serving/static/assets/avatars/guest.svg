@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Guest Shopper avatar">
+  <style>
+    .bucket { transform-origin: 60px 75px; transition: transform 0.25s ease; }
+    .eyes { transform-origin: 60px 67px; animation: blink 5s infinite 0.4s; }
+    svg:hover .bucket { transform: rotate(3deg) translateY(-2px); }
+    @keyframes blink {
+      0%, 92%, 100% { transform: scaleY(1); }
+      95% { transform: scaleY(0.15); }
+    }
+  </style>
+  <defs>
+    <clipPath id="clip-guest">
+      <circle cx="60" cy="60" r="56"/>
+    </clipPath>
+    <clipPath id="clip-bucket-body">
+      <path d="M32 52H88L81 106C80.5 110 77.2 113 73 113H47C42.8 113 39.5 110 39 106L32 52Z"/>
+    </clipPath>
+  </defs>
+  <!-- Soft cream circular backdrop -->
+  <circle cx="60" cy="60" r="56" fill="#FCEFD6"/>
+  <g clip-path="url(#clip-guest)">
+    <g class="bucket">
+      <!-- Fluffy popcorn kernels -->
+      <circle cx="42" cy="46" r="10.5" fill="#FFF8DC"/>
+      <circle cx="53" cy="39" r="11.5" fill="#FDE68A"/>
+      <circle cx="67" cy="38" r="11.5" fill="#FFF8DC"/>
+      <circle cx="78" cy="46" r="10.5" fill="#FDE68A"/>
+      <circle cx="60" cy="46" r="11" fill="#FEF3C7"/>
+      <circle cx="49" cy="48" r="8" fill="#FFFBEB"/>
+      <circle cx="71" cy="48" r="8" fill="#FFFBEB"/>
+      <!-- Popcorn bucket with red & white vertical stripes -->
+      <g clip-path="url(#clip-bucket-body)">
+        <rect x="30" y="52" width="60" height="62" fill="#FFFFFF"/>
+        <rect x="32" y="52" width="11" height="62" fill="#E50914"/>
+        <rect x="54.5" y="52" width="11" height="62" fill="#E50914"/>
+        <rect x="77" y="52" width="11" height="62" fill="#E50914"/>
+      </g>
+      <!-- Bucket rim -->
+      <rect x="29" y="49" width="62" height="7" rx="3.5" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1.5"/>
+      <!-- Retro 3D cinema glasses -->
+      <rect x="36" y="60" width="48" height="15" rx="3.5" fill="#FFFFFF" stroke="#18181B" stroke-width="2"/>
+      <rect x="40" y="63" width="17" height="9" rx="1.8" fill="#E50914"/>
+      <rect x="63" y="63" width="17" height="9" rx="1.8" fill="#38BDF8"/>
+      <path d="M57 67.5H63" stroke="#18181B" stroke-width="2"/>
+      <!-- Eyes behind lenses -->
+      <g class="eyes">
+        <circle cx="48.5" cy="67.5" r="2" fill="#FFFFFF" opacity="0.9"/>
+        <circle cx="71.5" cy="67.5" r="2" fill="#0B0B0C" opacity="0.85"/>
+      </g>
+      <!-- Warm smile -->
+      <path d="M52 83Q60 90 68 83" stroke="#18181B" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Muhammad Musab avatar">
+  <style>
+    .eyes { transform-origin: 60px 58px; animation: blink 4.8s infinite; }
+    .head-group { transform-origin: 60px 70px; transition: transform 0.25s ease; }
+    svg:hover .head-group { transform: rotate(-2.5deg) translateY(-1px); }
+    @keyframes blink {
+      0%, 92%, 100% { transform: scaleY(1); }
+      95% { transform: scaleY(0.12); }
+    }
+  </style>
+  <defs>
+    <clipPath id="clip-musab">
+      <circle cx="60" cy="60" r="56"/>
+    </clipPath>
+  </defs>
+  <!-- Soft mint circular backdrop -->
+  <circle cx="60" cy="60" r="56" fill="#C7EFE0"/>
+  <g clip-path="url(#clip-musab)">
+    <!-- Dark navy crew tee -->
+    <path d="M20 120C22 97 38 87 60 87C82 87 98 97 100 120Z" fill="#1E3A5F"/>
+    <path d="M46 88C50 96 70 96 74 88" fill="none" stroke="#142945" stroke-width="3.5" stroke-linecap="round"/>
+    <!-- Neck & neck shadow (uniform light-brown wheatish skin tone) -->
+    <rect x="51" y="75" width="18" height="17" rx="8" fill="#F1D2B8"/>
+    <path d="M51 79C55 84 65 84 69 79V84C65 88 55 88 51 84Z" fill="#DFB99B"/>
+    <g class="head-group">
+      <!-- Ears -->
+      <circle cx="35" cy="59" r="6" fill="#F1D2B8"/>
+      <circle cx="35.5" cy="59" r="3" fill="#DFB99B"/>
+      <circle cx="85" cy="59" r="6" fill="#F1D2B8"/>
+      <circle cx="84.5" cy="59" r="3" fill="#DFB99B"/>
+      <!-- Face -->
+      <rect x="37" y="33" width="46" height="50" rx="22" fill="#F1D2B8"/>
+      <!-- Clean short swept dark hair -->
+      <path d="M35 53C34 34 45 23 61 23C77 23 86 33 85 52C82 43 77 37 68 37C58 37 46 39 39 46Z" fill="#1C1917"/>
+      <path d="M42 29C50 22 68 21 78 29C71 26 54 27 42 29Z" fill="#292524"/>
+      <!-- Eyebrows -->
+      <path d="M45 50.5Q50 48.5 55 50.5" stroke="#1C1917" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+      <path d="M65 50.5Q70 48.5 75 50.5" stroke="#1C1917" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+      <!-- Eyes -->
+      <g class="eyes">
+        <circle cx="50" cy="58" r="2.7" fill="#1C1917"/>
+        <circle cx="70" cy="58" r="2.7" fill="#1C1917"/>
+        <circle cx="51" cy="57" r="0.8" fill="#FFFFFF"/>
+        <circle cx="71" cy="57" r="0.8" fill="#FFFFFF"/>
+      </g>
+      <!-- Round glasses -->
+      <circle cx="50" cy="58" r="8.5" fill="rgba(255,255,255,0.16)" stroke="#1E293B" stroke-width="2.4"/>
+      <circle cx="70" cy="58" r="8.5" fill="rgba(255,255,255,0.16)" stroke="#1E293B" stroke-width="2.4"/>
+      <path d="M58.5 58H61.5" stroke="#1E293B" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M37 56.5L41.5 57.5M78.5 57.5L83 56.5" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round"/>
+      <!-- Nose & warm smile -->
+      <path d="M60 60V65.5" stroke="#DFB99B" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M53.5 71Q60 76 66.5 71" stroke="#8C5A44" stroke-width="2.3" stroke-linecap="round" fill="none"/>
+    </g>
+  </g>
+</svg>

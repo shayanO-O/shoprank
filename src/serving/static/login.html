@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FilmsCart · Choose Shopper Account</title>
+  <link rel="icon" type="image/svg+xml" href="/static/assets/logo.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/theme.css" />
+  <link rel="stylesheet" href="/static/css/login.css" />
+</head>
+<body class="login-page">
+  <main class="login-wrapper">
+    <header class="login-brand">
+      <img class="login-brand-logo" src="/static/assets/logo.svg" alt="FilmsCart logo" />
+      <div class="login-brand-copy">
+        <span class="login-brand-title">FilmsCart</span>
+        <span class="login-brand-sub">POWERED BY SHOPRANK</span>
+      </div>
+    </header>
+
+    <section aria-labelledby="pickerHeading">
+      <div class="section-bar-heading login-section-header">
+        <div class="section-bar-accent" aria-hidden="true"></div>
+        <div>
+          <h1 class="login-section-title" id="pickerHeading">Choose a shopper account</h1>
+          <p class="login-section-sub">Switch accounts to compare personalized movie rankings against a new guest.</p>
+        </div>
+      </div>
+
+      <div class="profile-grid" id="profileGrid"></div>
+
+      <div class="custom-user-bar">
+        <form class="custom-user-form" id="customUserForm" novalidate>
+          <input
+            type="text"
+            inputmode="numeric"
+            id="customUserInput"
+            class="custom-user-input mono"
+            placeholder="Or enter any User ID..."
+            aria-label="Enter any User ID"
+            autocomplete="off"
+          />
+          <button type="submit" class="btn btn-primary">Continue</button>
+        </form>
+        <div class="custom-user-error" id="customUserError" role="alert"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/js/config.js"></script>
+  <script src="/static/js/login.js"></script>
+</body>
+</html>

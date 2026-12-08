@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="FilmsCart logo">
+  <!-- Shopping cart handle & frame (crisp white) -->
+  <path d="M5 13H12.5L17.2 40.5C17.6 42.8 19.6 44.5 22 44.5H51.5" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Sharp Netflix-red filmstrip basket -->
+  <rect x="16" y="15" width="41" height="24" rx="3" fill="#E50914"/>
+  <!-- Top sprocket cutouts -->
+  <rect x="20" y="17.5" width="4.5" height="3" rx="0.7" fill="#0B0B0C"/>
+  <rect x="28.5" y="17.5" width="4.5" height="3" rx="0.7" fill="#0B0B0C"/>
+  <rect x="37" y="17.5" width="4.5" height="3" rx="0.7" fill="#0B0B0C"/>
+  <rect x="45.5" y="17.5" width="4.5" height="3" rx="0.7" fill="#0B0B0C"/>
+  <!-- Bottom sprocket cutouts -->
+  <rect x="20" y="33.5" width="4.5" height="3" rx="0.7" fill="#0B0B0C"/>
+  <rect x="28.5" y="33.5" width="4.5" height="3" rx="0.7" fill="#0B0B0C"/>
+  <rect x="37" y="33.5" width="4.5" height="3" rx="0.7" fill="#0B0B0C"/>
+  <rect x="45.5" y="33.5" width="4.5" height="3" rx="0.7" fill="#0B0B0C"/>
+  <!-- Centered dark play triangle -->
+  <polygon points="33.5,22.2 33.5,31.8 41.8,27" fill="#0B0B0C"/>
+  <!-- Crisp white cart wheels -->
+  <circle cx="24" cy="52" r="4.2" fill="#FFFFFF"/>
+  <circle cx="24" cy="52" r="1.6" fill="#0B0B0C"/>
+  <circle cx="47.5" cy="52" r="4.2" fill="#FFFFFF"/>
+  <circle cx="47.5" cy="52" r="1.6" fill="#0B0B0C"/>
+</svg>

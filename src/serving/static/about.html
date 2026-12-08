@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About · FilmsCart Powered by ShopRank</title>
+  <link rel="icon" type="image/svg+xml" href="/static/assets/logo.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/theme.css" />
+  <link rel="stylesheet" href="/static/css/about.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebarMount"></div>
+
+    <main class="main-stage">
+      <div class="about-wrapper">
+        <section class="about-hero">
+          <div class="about-eyebrow">ABOUT FILMSCART &amp; SHOPRANK</div>
+          <h1 class="about-headline">How our movie store picks what you see next</h1>
+          <p class="about-summary">
+            FilmsCart is a live movie store powered by ShopRank, a fast recommendation engine trained on 25 million MovieLens ratings and built for safe, sub-30 ms cloud delivery.
+          </p>
+          <div class="about-actions">
+            <a class="btn btn-primary" id="aboutExploreLink" href="/">Explore Storefront</a>
+            <a
+              class="btn btn-secondary"
+              href="https://github.com/shayanO-O/shoprank"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              View on GitHub · shayanO-O/shoprank
+            </a>
+          </div>
+        </section>
+
+        <section class="steps-grid" aria-label="How ShopRank works">
+          <article class="step-card">
+            <div class="step-code mono">01 · Find Candidates</div>
+            <h2 class="step-title">Fast match across 10,322 films</h2>
+            <p class="step-body">
+              Turns a shopper's watch history into a taste profile and searches all 10,322 films in under a millisecond using Two-Tower embeddings and FAISS. First-time visitors start with proven popular hits.
+            </p>
+          </article>
+
+          <article class="step-card">
+            <div class="step-code mono">02 · Smart Re-Ranking</div>
+            <h2 class="step-title">Best picks &amp; genre variety</h2>
+            <p class="step-body">
+              LightGBM ranks the shortlisted films by relevance, ratings, and release era, then removes already-watched or unavailable titles and limits each genre to at most 3 picks per shelf.
+            </p>
+          </article>
+
+          <article class="step-card">
+            <div class="step-code mono">03 · Safe Cloud Delivery</div>
+            <h2 class="step-title">Live testing &amp; automatic safety</h2>
+            <p class="step-body">
+              Routes each shopper consistently to the Main or Test model, runs silent background copy tests, and automatically resets traffic back to 100% Main if errors exceed 1% or speed drops past 30 ms.
+            </p>
+          </article>
+        </section>
+
+        <section class="stats-strip" aria-label="Verified repository benchmark metrics">
+          <div class="stat-cell">
+            <span class="stat-value mono">25.0M</span>
+            <span class="stat-label">Movie ratings analyzed (0 duplicates)</span>
+          </div>
+          <div class="stat-cell">
+            <span class="stat-value mono">10,322</span>
+            <span class="stat-label">Films in the live catalog</span>
+          </div>
+          <div class="stat-cell">
+            <span class="stat-value mono">3.70 ms</span>
+            <span class="stat-label">Typical response speed (30 ms limit)</span>
+          </div>
+          <div class="stat-cell">
+            <span class="stat-value mono">0.3370</span>
+            <span class="stat-label">Top-10 ranking quality (NDCG@10)</span>
+          </div>
+        </section>
+
+        <section class="team-section" aria-labelledby="builtByHeading">
+          <div class="section-bar-heading">
+            <div class="section-bar-accent" aria-hidden="true"></div>
+            <div>
+              <h2 class="team-heading" id="builtByHeading">Built By</h2>
+              <p class="team-subheading">FAST-NUCES Lahore · CS4085 MLOps</p>
+            </div>
+          </div>
+
+          <div class="team-grid">
+            <article class="team-card">
+              <div class="team-avatar">
+                <img src="/static/assets/avatars/musab.svg" alt="Muhammad Musab" />
+              </div>
+              <div>
+                <h3 class="team-name">Muhammad Musab</h3>
+                <div class="team-roll mono">23L-0806</div>
+                <div class="team-course">FAST-NUCES Lahore · CS4085 MLOps</div>
+              </div>
+            </article>
+
+            <article class="team-card">
+              <div class="team-avatar">
+                <img src="/static/assets/avatars/shayan.svg" alt="Shayan Malik" />
+              </div>
+              <div>
+                <h3 class="team-name">Shayan Malik</h3>
+                <div class="team-roll mono">23L-0801</div>
+                <div class="team-course">FAST-NUCES Lahore · CS4085 MLOps</div>
+              </div>
+            </article>
+
+            <article class="team-card">
+              <div class="team-avatar">
+                <img src="/static/assets/avatars/abubakar.svg" alt="Abubakar Amir" />
+              </div>
+              <div>
+                <h3 class="team-name">Abubakar Amir</h3>
+                <div class="team-roll mono">23L-0548</div>
+                <div class="team-course">FAST-NUCES Lahore · CS4085 MLOps</div>
+              </div>
+            </article>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="/static/js/config.js"></script>
+  <script src="/static/js/sidebar.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const uid = window.FilmsCart.resolveActiveUserId(false);
+      const exploreLink = document.getElementById("aboutExploreLink");
+      if (exploreLink && uid) {
+        exploreLink.href = "/?user=" + encodeURIComponent(uid);
+      }
+      window.FilmsCartSidebar.initSidebar({
+        activePage: "about",
+        userId: uid,
+      });
+    });
+  </script>
+</body>
+</html>

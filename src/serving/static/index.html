@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FilmsCart · Powered by ShopRank</title>
+  <link rel="icon" type="image/svg+xml" href="/static/assets/logo.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/theme.css" />
+  <link rel="stylesheet" href="/static/css/store.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebarMount"></div>
+
+    <main class="main-stage">
+      <div class="store-wrapper">
+        <div id="heroContainer"></div>
+
+        <section class="shelf-section" id="shelfSection" aria-labelledby="shelfTitle">
+          <div class="shelf-header">
+            <div class="section-bar-heading">
+              <div class="section-bar-accent" aria-hidden="true"></div>
+              <h2 class="shelf-title" id="shelfTitle">Top 10 Ranked</h2>
+            </div>
+            <div class="shelf-meta mono" id="shelfMeta">Loading...</div>
+          </div>
+
+          <div class="poster-grid" id="posterGrid"></div>
+        </section>
+      </div>
+    </main>
+
+    <div id="inspectorMount"></div>
+  </div>
+
+  <!-- Movie Detail Modal -->
+  <div class="modal-backdrop" id="movieDetailModal" role="dialog" aria-modal="true" aria-label="Movie details">
+    <div class="modal-panel">
+      <button type="button" class="modal-close-btn" id="movieDetailClose" aria-label="Close movie details">&times;</button>
+      <div id="movieDetailContent"></div>
+    </div>
+  </div>
+
+  <script src="/static/js/config.js"></script>
+  <script src="/static/js/sidebar.js"></script>
+  <script src="/static/js/inspector.js"></script>
+  <script src="/static/js/store.js"></script>
+</body>
+</html>

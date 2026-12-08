@@ -1,3 +1,4 @@
+import gc
 import json
 import logging
 import os
@@ -161,7 +162,7 @@ class ShopRankServingEngine:
 
         try:
             import pandas as pd
-            df_train = pd.read_parquet(train_path) if train_path.exists() else None
+            df_train = pd.read_parquet(train_path, columns=["userId", "movieId", "timestamp"]) if train_path.exists() else None
             df_items = pd.read_parquet(items_path) if items_path.exists() else None
             df_avail = pd.read_parquet(avail_path) if avail_path.exists() else None
 
@@ -180,6 +181,9 @@ class ShopRankServingEngine:
                 self.popular_items = [int(m) for m in top_pop]
             else:
                 self.popular_items = self.all_items[:50]
+
+            del df_train, df_items, df_avail
+            gc.collect()
         except Exception as e:
             logger.warning(f"Feature store seeding skipped or failed ({e}). Using unseeded fallback.")
             self.popular_items = self.all_items[:50]

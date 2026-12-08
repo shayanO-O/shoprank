@@ -101,6 +101,14 @@ Resources:
           FromPort: 8080
           ToPort: 8080
           SourceSecurityGroupId: !Ref ALBSecurityGroup
+        - IpProtocol: tcp
+          FromPort: 3000
+          ToPort: 3000
+          SourceSecurityGroupId: !Ref ALBSecurityGroup
+        - IpProtocol: tcp
+          FromPort: 9090
+          ToPort: 9090
+          SourceSecurityGroupId: !Ref ALBSecurityGroup
 
   # Separate resource to avoid circular self-reference in ECSSecurityGroup
   ECSInternalRedisIngress:
@@ -200,6 +208,62 @@ Resources:
         - Type: forward
           TargetGroupArn: !Ref RouterTargetGroup
 
+  GrafanaTargetGroup:
+    Type: AWS::ElasticLoadBalancingV2::TargetGroup
+    Properties:
+      Name: shoprank-grafana-tg
+      Protocol: HTTP
+      Port: 3000
+      VpcId: !Ref VPC
+      TargetType: ip
+      HealthCheckPath: /grafana/api/health
+      HealthCheckIntervalSeconds: 30
+      HealthCheckTimeoutSeconds: 10
+      HealthyThresholdCount: 2
+      UnhealthyThresholdCount: 3
+
+  PrometheusTargetGroup:
+    Type: AWS::ElasticLoadBalancingV2::TargetGroup
+    Properties:
+      Name: shoprank-prom-tg
+      Protocol: HTTP
+      Port: 9090
+      VpcId: !Ref VPC
+      TargetType: ip
+      HealthCheckPath: /prometheus/-/healthy
+      HealthCheckIntervalSeconds: 30
+      HealthCheckTimeoutSeconds: 10
+      HealthyThresholdCount: 2
+      UnhealthyThresholdCount: 3
+
+  GrafanaListenerRule:
+    Type: AWS::ElasticLoadBalancingV2::ListenerRule
+    Properties:
+      ListenerArn: !Ref ALBListener
+      Priority: 10
+      Conditions:
+        - Field: path-pattern
+          Values:
+            - /grafana
+            - /grafana/*
+      Actions:
+        - Type: forward
+          TargetGroupArn: !Ref GrafanaTargetGroup
+
+  PrometheusListenerRule:
+    Type: AWS::ElasticLoadBalancingV2::ListenerRule
+    Properties:
+      ListenerArn: !Ref ALBListener
+      Priority: 20
+      Conditions:
+        - Field: path-pattern
+          Values:
+            - /prometheus
+            - /prometheus/*
+      Actions:
+        - Type: forward
+          TargetGroupArn: !Ref PrometheusTargetGroup
+
   # ── Redis (ElastiCache) ───────────────────────────────────────────────────
   RedisSubnetGroup:
     Type: AWS::ElastiCache::SubnetGroup
@@ -226,7 +290,7 @@ Resources:
     Properties:
       Family: shoprank-stack
       Cpu: "1024"
-      Memory: "2048"
+      Memory: "4096"
       NetworkMode: awsvpc
       RequiresCompatibilities: [FARGATE]
       ExecutionRoleArn: !GetAtt ECSTaskExecutionRole.Arn
@@ -307,10 +371,111 @@ Resources:
               awslogs-region: !Ref AWS::Region
               awslogs-stream-prefix: router
 
+        - Name: prometheus
+          Image: prom/prometheus:v2.50.1
+          Essential: false
+          PortMappings:
+            - ContainerPort: 9090
+              Protocol: tcp
+          EntryPoint:
+            - /bin/sh
+            - -c
+          Command:
+            - |
+              cat <<'EOF' > /tmp/prometheus.yml
+              global:
+                scrape_interval: 5s
+                evaluation_interval: 5s
+              scrape_configs:
+                - job_name: "shoprank-router"
+                  static_configs:
+                    - targets: ["127.0.0.1:8080"]
+                - job_name: "shoprank-champion"
+                  static_configs:
+                    - targets: ["127.0.0.1:8001"]
+                - job_name: "shoprank-challenger"
+                  static_configs:
+                    - targets: ["127.0.0.1:8002"]
+              EOF
+              exec /bin/prometheus \
+                --config.file=/tmp/prometheus.yml \
+                --storage.tsdb.path=/tmp/prometheus-data \
+                --storage.tsdb.retention.time=24h \
+                --web.external-url=/prometheus/ \
+                --web.route-prefix=/prometheus
+          LogConfiguration:
+            LogDriver: awslogs
+            Options:
+              awslogs-group: /ecs/shoprank
+              awslogs-region: !Ref AWS::Region
+              awslogs-stream-prefix: prometheus
+
+        - Name: grafana
+          Image: grafana/grafana:10.3.3
+          Essential: false
+          PortMappings:
+            - ContainerPort: 3000
+              Protocol: tcp
+          Environment:
+            - Name: GF_PATHS_PROVISIONING
+              Value: /tmp/grafana-provisioning
+            - Name: GF_SERVER_ROOT_URL
+              Value: "%(protocol)s://%(domain)s/grafana/"
+            - Name: GF_SERVER_SERVE_FROM_SUB_PATH
+              Value: "true"
+            - Name: GF_AUTH_ANONYMOUS_ENABLED
+              Value: "true"
+            - Name: GF_AUTH_ANONYMOUS_ORG_ROLE
+              Value: Viewer
+            - Name: GF_SECURITY_ADMIN_PASSWORD
+              Value: admin
+            - Name: GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH
+              Value: /tmp/grafana-dashboards/dashboard.json
+          EntryPoint:
+            - /bin/sh
+            - -c
+          Command:
+            - |
+              mkdir -p /tmp/grafana-provisioning/datasources /tmp/grafana-provisioning/dashboards /tmp/grafana-dashboards
+              cat <<'EOF' > /tmp/grafana-provisioning/datasources/prometheus.yml
+              apiVersion: 1
+              datasources:
+                - name: prometheus
+                  uid: prometheus
+                  type: prometheus
+                  access: proxy
+                  url: http://127.0.0.1:9090/prometheus
+                  isDefault: true
+                  editable: false
+              EOF
+              cat <<'EOF' > /tmp/grafana-provisioning/dashboards/dashboards.yml
+              apiVersion: 1
+              providers:
+                - name: shoprank-dashboards
+                  orgId: 1
+                  folder: ""
+                  type: file
+                  disableDeletion: false
+                  editable: true
+                  options:
+                    path: /tmp/grafana-dashboards
+              EOF
+              (curl -fsSL https://raw.githubusercontent.com/shayanO-O/shoprank/main/deploy/grafana/dashboard.json -o /tmp/grafana-dashboards/dashboard.json || wget -qO /tmp/grafana-dashboards/dashboard.json https://raw.githubusercontent.com/shayanO-O/shoprank/main/deploy/grafana/dashboard.json) || true
+              exec /run.sh
+          LogConfiguration:
+            LogDriver: awslogs
+            Options:
+              awslogs-group: /ecs/shoprank
+              awslogs-region: !Ref AWS::Region
+              awslogs-stream-prefix: grafana
+
   # ── ECS Service ───────────────────────────────────────────────────────────
   ShopRankService:
     Type: AWS::ECS::Service
-    DependsOn: ALBListener
+    DependsOn:
+      - ALBListener
+      - GrafanaListenerRule
+      - PrometheusListenerRule
     Properties:
       ServiceName: shoprank-service
       Cluster: !Ref ECSCluster
@@ -318,6 +483,10 @@ Resources:
       DesiredCount: 1
       LaunchType: FARGATE
       HealthCheckGracePeriodSeconds: 120
+      DeploymentConfiguration:
+        DeploymentCircuitBreaker:
+          Enable: true
+          Rollback: true
       NetworkConfiguration:
         AwsvpcConfiguration:
           Subnets:
@@ -330,6 +499,12 @@ Resources:
         - ContainerName: router
           ContainerPort: 8080
           TargetGroupArn: !Ref RouterTargetGroup
+        - ContainerName: grafana
+          ContainerPort: 3000
+          TargetGroupArn: !Ref GrafanaTargetGroup
+        - ContainerName: prometheus
+          ContainerPort: 9090
+          TargetGroupArn: !Ref PrometheusTargetGroup
 
 Outputs:
   RouterURL:
@@ -337,6 +512,12 @@ Outputs:
     Value: !Sub "http://${ALB.DNSName}"
     Export:
       Name: ShopRankRouterURL
+  GrafanaURL:
+    Description: Live Grafana Monitoring Dashboard
+    Value: !Sub "http://${ALB.DNSName}/grafana"
+  PrometheusURL:
+    Description: Live Prometheus Metrics UI
+    Value: !Sub "http://${ALB.DNSName}/prometheus"
   RouterDocsURL:
     Description: Swagger UI
     Value: !Sub "http://${ALB.DNSName}/docs"

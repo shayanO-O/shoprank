@@ -19,7 +19,11 @@ from dotenv import load_dotenv
 import httpx
 import numpy as np
 from fastapi import FastAPI, HTTPException, Response, status
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
+
+STATIC_DIR = Path(__file__).resolve().parent / "static"
 
 load_dotenv()
 
@@ -316,6 +320,32 @@ def create_router_app(router: Optional[TrafficRouter] = None) -> FastAPI:
     @app.get("/metrics")
     def metrics():
         return Response(content=get_metrics_content(), media_type=CONTENT_TYPE_LATEST)
+
+    # ── FilmsCart Storefront Static Assets & Multi-Page UI Routes ──
+    if STATIC_DIR.is_dir():
+        app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
+
+    def _serve_static_file(filename: str, media_type: Optional[str] = None) -> FileResponse:
+        target = STATIC_DIR / filename
+        if not target.is_file():
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"UI asset not found: {filename}")
+        return FileResponse(path=str(target), media_type=media_type)
+
+    @app.get("/", include_in_schema=False)
+    def ui_storefront():
+        return _serve_static_file("index.html", media_type="text/html")
+
+    @app.get("/login", include_in_schema=False)
+    def ui_login():
+        return _serve_static_file("login.html", media_type="text/html")
+
+    @app.get("/about", include_in_schema=False)
+    def ui_about():
+        return _serve_static_file("about.html", media_type="text/html")
+
+    @app.get("/ui/catalog", include_in_schema=False)
+    def ui_catalog():
+        return _serve_static_file("catalog.json", media_type="application/json")
 
     return app
 

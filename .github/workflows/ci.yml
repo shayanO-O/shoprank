@@ -103,7 +103,22 @@ jobs:
             data/processed/train.parquet \
             data/processed/items.parquet \
             data/processed/availability.parquet.dvc || \
-            echo "::warning::DVC pull skipped or incomplete; ensure model artifacts are available."
+            echo "::warning::DVC pull skipped or incomplete; falling back to public DagsHub artifacts."
+          for f in \
+            models/two_tower.pt \
+            models/item_embeddings.npy \
+            models/item_id_map.json \
+            models/faiss.index \
+            models/ranker.txt \
+            data/processed/train.parquet \
+            data/processed/items.parquet; do
+            if [ ! -s "$f" ]; then
+              mkdir -p "$(dirname "$f")"
+              echo "Fetching $f from public DagsHub raw storage..."
+              curl -fsSL "https://dagshub.com/shayanO-O/shoprank/raw/main/$f" -o "$f"
+            fi
+          done
+          ls -lh models/ data/processed/
 
       - name: Configure AWS Credentials
         uses: aws-actions/configure-aws-credentials@v4
@@ -168,6 +183,16 @@ jobs:
       - name: Deploy CloudFormation Stack
         run: |
           IMAGE_URI="${{ needs.build-and-push.outputs.image_uri }}"
+          STACK_STATUS=$(aws cloudformation describe-stacks \
+            --stack-name "$STACK_NAME" \
+            --region "$AWS_REGION" \
+            --query "Stacks[0].StackStatus" \
+            --output text 2>/dev/null || echo "NONE")
+          if [ "$STACK_STATUS" = "UPDATE_IN_PROGRESS" ]; then
+            echo "Cancelling stuck UPDATE_IN_PROGRESS on $STACK_NAME..."
+            aws cloudformation cancel-update-stack --stack-name "$STACK_NAME" --region "$AWS_REGION" || true
+            aws cloudformation wait stack-rollback-complete --stack-name "$STACK_NAME" --region "$AWS_REGION" || true
+          fi
           aws cloudformation deploy \
             --template-file deploy/aws/cloudformation.yml \
             --stack-name "$STACK_NAME" \
